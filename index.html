@@ -33,17 +33,48 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;background:#f0f0f0;font-family:'Pretendard','Pretendard Variable',-apple-system,sans-serif;color:var(--ink);}
-body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wrap;align-items:flex-start;min-height:100vh;}
+body{display:flex;justify-content:center;gap:24px;padding:24px 16px;align-items:flex-start;min-height:100vh;}
 .device{
   width:100%;max-width:430px;background:var(--bg);border-radius:36px;
   overflow:hidden;box-shadow:var(--shadow);position:relative;
-  display:flex;flex-direction:column;min-height:760px;
+  display:flex;flex-direction:column;
+  /* 프레임 높이 고정: 탭·상태가 바뀌어도 화면 길이가 일정하게 유지됨.
+     내부 콘텐츠(.body)만 스크롤되고 프레임 자체는 늘어나지 않음. */
+  height:760px;
   border:1px solid var(--border);
 }
-.device-label{
-  text-align:center;font-size:14px;color:var(--sub);margin-bottom:8px;letter-spacing:.5px;
-}
 .col{display:flex;flex-direction:column;align-items:center;width:100%;max-width:430px;flex:1 1 360px;}
+/* 라우팅: 기본은 손님만 노출. ?mode=store 이면 가게만, ?mode=both 이면 둘 다(개발용) */
+/* (.col 뒤에 선언 + body 접두사로 특이도를 높여 확실히 우선 적용) */
+body .col.side-store{display:none;}
+body.mode-store .col.side-customer{display:none;}
+body.mode-store .col.side-store{display:flex;}
+body.mode-both .col.side-store{display:flex;}
+body.mode-both{flex-wrap:wrap;}
+/* 가게 관리자 진입 바 (폰 프레임 최하단, 배너와 분리된 독립 영역) */
+.admin-bar{
+  flex-shrink:0;border-top:1px solid var(--border);
+  display:flex;justify-content:center;align-items:center;
+  padding:10px 0;background:var(--bg);
+}
+.admin-entry{
+  background:transparent;border:none;color:var(--muted);opacity:.5;
+  font-family:inherit;font-size:12px;cursor:pointer;padding:4px 12px;letter-spacing:.3px;
+  display:inline-flex;align-items:center;gap:5px;transition:opacity .15s;
+}
+.admin-entry::before{content:"🔒";font-size:11px;opacity:.7;}
+.admin-entry:hover{opacity:.8;}
+.admin-entry:active{opacity:1;}
+/* 가게 모드/both 모드에서는 진입 바 숨김 (이미 관리자 화면) */
+body.mode-store .admin-bar, body.mode-both .admin-bar{display:none;}
+/* 관리자 로그아웃 버튼 (가게 헤더) */
+.admin-logout{
+  margin-left:8px;background:var(--panel);border:none;border-radius:999px;
+  color:var(--sub);font-family:inherit;font-size:12px;padding:5px 11px;cursor:pointer;transition:.15s;
+}
+.admin-logout:active{background:#eee;}
+/* URL로 직접 진입한 가게 모드(?mode=store)에선 나가기 숨김(비번 세션이 아니므로) */
+body.mode-both .admin-logout{display:none;}
 
 /* ===== 공통 헤더 ===== */
 .appbar{
@@ -54,12 +85,6 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 .appbar .brand{font-family:'omyu pretty',sans-serif;font-size:24px;font-weight:400;letter-spacing:.5px;}
 .appbar .brand small{font-family:'Pretendard',sans-serif;font-size:13px;color:var(--muted);font-weight:500;margin-left:5px;}
 .appbar .spacer{flex:1;}
-.badge-live{
-  display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ok);
-  background:var(--ok-soft);padding:4px 10px;border-radius:999px;
-}
-.badge-live .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite;}
-@keyframes pulse{0%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.4);}100%{opacity:1;transform:scale(1);}}
 
 /* ===== 탭 ===== */
 .tabs{display:flex;padding:6px;margin:14px 20px 0;background:var(--panel);border-radius:14px;gap:4px;}
@@ -160,7 +185,7 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 .wcard.rereq{border-color:var(--peach);background:#fff6f2;box-shadow:0 0 0 3px rgba(255,158,131,.14);}
 .wc-rebadge{
   font-size:12px;font-weight:700;color:#fff;background:var(--peach);
-  padding:5px 10px;border-radius:999px;flex-shrink:0;animation:pulse 1.6s infinite;
+  padding:5px 10px;border-radius:999px;flex-shrink:0;
 }
 .re-done{
   text-align:center;background:var(--peach-soft);color:#fff;border-radius:16px;
@@ -178,6 +203,14 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 .call-info .ci-ts{font-size:13px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px dashed #ffd9cb;font-variant-numeric:tabular-nums;}
 .call-info .ci-timer{font-size:15px;font-weight:700;color:var(--wait);margin-top:6px;font-variant-numeric:tabular-nums;}
 .call-info .ci-timer.expired{color:var(--danger);}
+/* 재입장 요청 완료 안내 (초록 계열 안심 톤) */
+.reenter-info{
+  background:var(--ok-soft);border:1.5px solid #b7e4c7;border-radius:16px;
+  padding:16px;margin-top:14px;text-align:left;
+}
+.reenter-info .ri-title{font-size:16px;font-weight:700;color:var(--ok);margin-bottom:6px;}
+.reenter-info .ri-body{font-size:15px;color:var(--sub);line-height:1.6;}
+.reenter-info .ri-body b{color:var(--ok);}
 /* 손님 타임스탬프 이력 박스 */
 .ts-box{background:var(--panel);border-radius:16px;padding:14px 16px;margin-top:14px;}
 .ts-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:5px 0;color:var(--sub);}
@@ -194,7 +227,17 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 .wc-name{font-size:18px;font-weight:700;}
 .wc-name .party{font-size:14px;color:var(--muted);font-weight:400;margin-left:6px;}
 .wc-spacer{flex:1;}
-.wc-phone{font-size:14px;color:var(--muted);margin-left:44px;}
+.wc-phone{
+  font-size:14px;color:var(--peach);margin-left:44px;
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+  font-weight:600;font-variant-numeric:tabular-nums;
+  -webkit-tap-highlight-color:transparent;width:fit-content;
+}
+.wc-phone .wc-call{
+  font-size:11px;font-weight:700;color:#fff;background:var(--peach);
+  padding:2px 8px;border-radius:999px;letter-spacing:.3px;
+}
+.wc-phone:active{opacity:.6;}
 .wc-ts{font-size:12px;color:var(--muted);margin-left:44px;margin-top:3px;font-variant-numeric:tabular-nums;}
 .store-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;}
 .store-sub .ss-re{background:var(--peach);color:#fff;padding:3px 9px;border-radius:999px;font-weight:700;}
@@ -267,6 +310,12 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 @keyframes popIn{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
 .modal-title{font-size:18px;font-weight:700;color:var(--ink);line-height:1.4;text-align:center;}
 .modal-desc{font-size:14px;color:var(--sub);line-height:1.6;text-align:center;margin-top:8px;}
+.modal-input{
+  width:100%;margin-top:16px;padding:14px 16px;border:1.5px solid var(--border);
+  border-radius:14px;font-size:18px;font-family:inherit;text-align:center;
+  letter-spacing:4px;outline:none;transition:.15s;background:#fff;box-sizing:border-box;
+}
+.modal-input:focus{border-color:var(--peach);}
 .modal-actions{display:flex;gap:10px;margin-top:20px;}
 .modal-btn{flex:1;padding:14px 0;border:none;border-radius:14px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;transition:.15s;}
 .modal-cancel{background:var(--panel);color:var(--sub);}
@@ -312,11 +361,10 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 /* ===== 반응형 ===== */
 @media(max-width:920px){
   body{gap:36px;padding:20px 12px;}
-  .device{min-height:auto;}
 }
 @media(max-width:430px){
-  body{padding:12px 8px;gap:24px;}
-  .device{border-radius:28px;max-width:100%;}
+  body{padding:0;gap:0;min-height:100vh;}
+  .device{border-radius:0;max-width:100%;height:100vh;height:100dvh;border:none;}
   .col{flex:1 1 100%;max-width:100%;}
   .appbar{padding:16px 16px 12px;}
   .appbar .brand{font-size:21px;}
@@ -329,7 +377,6 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 @media(max-width:360px){
   .appbar .brand{font-size:19px;}
   .appbar .brand small{font-size:11px;}
-  .badge-live{font-size:11px;padding:3px 8px;}
   .tab{font-size:14px;padding:10px 0;}
   .ticket{padding:18px;}
   .ticket .my-no{font-size:46px;}
@@ -349,14 +396,12 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
 <body>
 
 <!-- ===================== 손님 사이드 ===================== -->
-<div class="col">
-  <div class="device-label">손님 화면</div>
+<div class="col side-customer">
   <div class="device" id="customerDevice">
     <div class="appbar">
       <img class="logo" id="logoImg" alt="우유유">
       <div class="brand">우유유<small>웨이팅</small></div>
       <div class="spacer"></div>
-      <span class="badge-live"><span class="dot"></span>실시간</span>
     </div>
 
     <!-- 탭 -->
@@ -366,18 +411,22 @@ body{display:flex;justify-content:center;gap:24px;padding:24px 16px;flex-wrap:wr
     </div>
 
     <div class="body" id="custBody"></div>
+
+    <!-- 폰 프레임 최하단: 가게 관리자 진입 (배너와 분리된 독립 바) -->
+    <div class="admin-bar">
+      <button class="admin-entry" id="adminEntry" aria-label="가게 관리자">가게 관리자</button>
+    </div>
   </div>
 </div>
 
 <!-- ===================== 가게 사이드 ===================== -->
-<div class="col">
-  <div class="device-label">가게 화면</div>
+<div class="col side-store">
   <div class="device" id="storeDevice">
     <div class="appbar">
       <img class="logo" id="logoImg2" alt="우유유">
       <div class="brand">우유유<small>사장님</small></div>
       <div class="spacer"></div>
-      <span class="badge-live"><span class="dot"></span>실시간</span>
+      <button class="admin-logout" id="adminLogout" aria-label="로그아웃">나가기</button>
     </div>
 
     <div class="tabs" id="storeTabs">
@@ -506,12 +555,14 @@ function subscribeRealtime(){
   db.collection(COL).orderBy('createdAt','desc').limit(500)
     .onSnapshot(snap=>{
       applySnapshot(snap);
-      // 현재 화면 갱신 (입력 중/모달 중이면 손님 렌더는 스킵)
+      // 화면에 보이는 쪽만 갱신 (입력 중/모달 중이면 손님 렌더는 스킵)
       const active=document.activeElement;
       const isTyping = active && active.tagName==='INPUT';
       const modalOpen = !!document.querySelector('.modal-overlay');
-      if(!isTyping && !modalOpen) renderCustomer();
-      if(!modalOpen) renderStore();
+      const showCust = (typeof SHOW_CUSTOMER==='undefined') ? true : SHOW_CUSTOMER;
+      const showStore = (typeof SHOW_STORE==='undefined') ? true : SHOW_STORE;
+      if(showCust && !isTyping && !modalOpen) renderCustomer();
+      if(showStore && !modalOpen) renderStore();
     }, err=>{
       console.error('Firestore 구독 오류:', err);
       toast('실시간 연결에 문제가 있어요. 새로고침을 눌러 주세요.');
@@ -634,6 +685,38 @@ function confirmModal({title, desc, okText='확인', cancelText='취소', danger
   ov.querySelector(danger?'.modal-danger':'.modal-ok').onclick=()=>{ close(); onOk&&onOk(); };
   ov.addEventListener('click',ev=>{ if(ev.target===ov) close(); }); // 바깥 클릭 = 취소
 }
+// 비밀번호 입력 모달 (관리자 로그인용). onSubmit(value)가 true 반환 시 닫힘.
+function passwordModal({title, desc, onSubmit}){
+  const old=document.querySelector('.modal-overlay');
+  if(old) old.remove();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  ov.innerHTML=`
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-title">${title}</div>
+      ${desc?`<div class="modal-desc">${desc}</div>`:''}
+      <input class="modal-input" id="pw_input" type="password" inputmode="numeric"
+             maxlength="8" placeholder="8자리 비밀번호" autocomplete="off">
+      <div class="modal-actions">
+        <button class="modal-btn modal-cancel">취소</button>
+        <button class="modal-btn modal-ok" id="pw_ok">확인</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  const inp=ov.querySelector('#pw_input');
+  const close=()=>ov.remove();
+  const submit=async ()=>{
+    const okBtn=ov.querySelector('#pw_ok');
+    okBtn.disabled=true;
+    const done = await onSubmit(inp.value);
+    if(done){ close(); } else { okBtn.disabled=false; inp.value=''; inp.focus(); }
+  };
+  ov.querySelector('.modal-cancel').onclick=close;
+  ov.querySelector('#pw_ok').onclick=submit;
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') submit(); });
+  ov.addEventListener('click',ev=>{ if(ev.target===ov) close(); });
+  setTimeout(()=>inp.focus(), 50);
+}
 function fmtPhone(v){
   v=v.replace(/[^0-9]/g,'').slice(0,11);
   if(v.length<4) return v;
@@ -732,7 +815,18 @@ function customerDoneHTML(){
 
   let statusBlock='', reBlock='', callInfo='';
   if(e.status==='waiting'){
-    statusBlock = `<span class="status-pill sp-wait">순서를 기다리고 있어요</span>`;
+    if(e.rerequested){
+      // 재입장 요청을 완료하고 일반 대기로 복귀한 상태
+      statusBlock = `<span class="status-pill sp-wait">순서를 기다리고 있어요</span>`;
+      callInfo = `
+        <div class="reenter-info">
+          <div class="ri-title">✅ 재입장 요청이 완료되었어요</div>
+          <div class="ri-body">처음 받으신 <b>대기번호 ${e.ticketNo}번</b> 그대로 대기열에 있어요.
+          순서가 되면 다시 안내해 드릴게요.</div>
+        </div>`;
+    } else {
+      statusBlock = `<span class="status-pill sp-wait">순서를 기다리고 있어요</span>`;
+    }
   } else if(e.status==='calling'){
     statusBlock = `<span class="status-pill sp-calling">📞 대기 상태로 처리되었어요</span>`;
     const remain = CALL_LIMIT-(Date.now()-e.waitedAt);
@@ -929,7 +1023,11 @@ function bindDone(){
   if(r) r.onclick=async ()=>{
     const e=state.entries.find(x=>x.id===state.currentCustomerId);
     if(e && e.status==='calling'){
-      await dalUpdate(e.id, {rerequested:true});
+      // 재입장 요청 → 일반 대기 상태로 복귀.
+      // status='waiting' + waitedAt=null 로 30분 카운트다운을 제거하고,
+      // ticketNo(발급 순번)는 그대로 유지되므로 기존 순서대로 우선 안내됨.
+      // rerequested=true 는 유지 → 사장님 화면에서 '재입장 요청 손님'으로 인지 가능.
+      await dalUpdate(e.id, {status:'waiting', waitedAt:null, rerequested:true});
       toast('재입장 요청을 보냈어요!');
       renderCustomer();
     }
@@ -984,19 +1082,16 @@ function renderStore(){
 
 function storeListHTML(){
   const list=activeList();
-  // 재입장 요청 건을 최상단 우선 노출, 그 외 번호순
-  const sorted=[...list].sort((a,b)=>{
-    const ar=(a.status==='calling'&&a.rerequested)?0:1;
-    const br=(b.status==='calling'&&b.rerequested)?0:1;
-    if(ar!==br) return ar-br;
-    return a.ticketNo-b.ticketNo;
-  });
-  const rereqCount=list.filter(e=>e.status==='calling'&&e.rerequested).length;
+  // 순번(ticketNo) 기준 정렬. 재입장 요청 손님은 status가 waiting으로 복귀하고
+  // ticketNo가 후속 신청자보다 낮으므로, 순번순 정렬만으로 자연히 우선 안내됨.
+  // (별도 강제 최상단 정렬 없음 → 먼저 온 대기자를 제치지 않고 원래 순서 그대로 유지)
+  const sorted=[...list].sort((a,b)=> a.ticketNo-b.ticketNo);
+  const rereqCount=list.filter(e=>e.rerequested).length;
   const callingCount=list.filter(e=>e.status==='calling').length;
 
   const cards=sorted.map(e=>{
     const calling = e.status==='calling';
-    const rereq = calling && e.rerequested;
+    const rereq = e.rerequested; // status 무관 — 재입장 요청한 손님 표시
     let timerHTML='', reBadge='', waitedTS='';
     if(calling){
       const remain=CALL_LIMIT-(Date.now()-e.waitedAt);
@@ -1015,7 +1110,7 @@ function storeListHTML(){
           <div class="wc-spacer"></div>
           ${reBadge}
         </div>
-        <div class="wc-phone">📱 ${e.phone}</div>
+        <a class="wc-phone" href="tel:${e.phone.replace(/[^0-9]/g,'')}">📱 ${e.phone}<span class="wc-call">통화</span></a>
         <div class="wc-ts">접수 · ${fmtTS(e.createdAt)}</div>
         ${waitedTS}
         ${timerHTML}
@@ -1037,7 +1132,7 @@ function storeListHTML(){
     <div class="store-sub" style="margin-bottom:14px;">
       ${rereqCount?`<span class="ss-re">🔔 재입장 ${rereqCount}</span>`:''}
       ${callingCount?`<span class="ss-call">⏳ 대기전환 ${callingCount}</span>`:''}
-      <span class="ss-sort">재입장·번호순 정렬</span>
+      <span class="ss-sort">대기번호순 정렬</span>
     </div>`;
 
   return `
@@ -1250,24 +1345,124 @@ async function processAutoCancel(){
   }
 }
 
+/* ================= URL 라우팅 + 관리자 전환 ================= */
+// ?mode=store → 가게 화면, ?mode=both → 둘 다(개발용), 그 외 → 손님 화면(기본)
+// 손님 화면에서도 우측 하단 '가게 관리자' → 8자리 비밀번호 통과 시 가게로 전환.
+const urlMode = new URLSearchParams(location.search).get('mode');
+let APP_MODE = (urlMode==='store') ? 'store' : (urlMode==='both' ? 'both' : 'customer');
+let SHOW_CUSTOMER = (APP_MODE==='customer' || APP_MODE==='both');
+let SHOW_STORE    = (APP_MODE==='store'    || APP_MODE==='both');
+document.body.classList.add('mode-'+APP_MODE);
+document.title = SHOW_STORE && !SHOW_CUSTOMER ? '우유유 웨이팅 · 사장님' : '우유유 웨이팅';
+
+/* ---- 가게 관리자 비밀번호 ----
+   ▶ 아래는 비밀번호의 SHA-256 해시입니다 (평문 은닉용).
+   ▶ 기본 비밀번호: 00000000  (사장님이 반드시 변경 권장)
+   ▶ 변경 방법: 원하는 비번을 아래 사이트 등에서 SHA-256으로 변환 후 값 교체
+     예) https://emn178.github.io/online-tools/sha256.html
+   ⚠️ 클라이언트 비번은 '진입 차단'용이며 데이터 보호는 Firestore 규칙+Auth가 담당합니다. */
+const ADMIN_PW_HASH = "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c";
+
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// 손님 → 가게 관리자 화면으로 전환 (리로드 없이)
+function switchToStore(){
+  APP_MODE='store'; SHOW_CUSTOMER=false; SHOW_STORE=true;
+  document.body.classList.remove('mode-customer','mode-both');
+  document.body.classList.add('mode-store');
+  document.title='우유유 웨이팅 · 사장님';
+  // 관리자 로그인 영구 유지 (localStorage): 브라우저·태블릿을 껐다 켜도 재로그인 불필요.
+  // '나가기'를 눌러야만 해제됨 → 바쁜 시간대 재로그인 방지.
+  try{ localStorage.setItem('uyuyu_admin','1'); }catch(e){}
+  state.storeTab='list';
+  renderStore();
+}
+
+// 가게 → 손님 화면으로 복귀 (로그아웃)
+function switchToCustomer(){
+  APP_MODE='customer'; SHOW_CUSTOMER=true; SHOW_STORE=false;
+  document.body.classList.remove('mode-store','mode-both');
+  document.body.classList.add('mode-customer');
+  document.title='우유유 웨이팅';
+  try{ localStorage.removeItem('uyuyu_admin'); }catch(e){}
+  // 손님 화면 초기화 (이전 관리자 흔적 제거)
+  state.currentCustomerId=null; state.custTab='new'; state.custView='form';
+  state.formDraft={name:'',phone:'',party:1};
+  state.findDraft={name:'',phone:''};
+  renderCustomer();
+}
+
+// 이전에 관리자로 로그인했으면 자동 진입 (localStorage 영구 유지 → 재로그인 불필요)
+// 카운터 옆 태블릿을 그대로 켜두는 운영 패턴에 최적화.
+try{
+  if(APP_MODE==='customer' && localStorage.getItem('uyuyu_admin')==='1'){
+    switchToStore();
+  }
+}catch(e){}
+
+// 관리자 진입 버튼 → 비밀번호 모달
+const adminBtn = document.getElementById('adminEntry');
+if(adminBtn){
+  adminBtn.onclick=()=>{
+    passwordModal({
+      title:'가게 관리자 로그인',
+      desc:'8자리 비밀번호를 입력해 주세요.',
+      onSubmit: async (value)=>{
+        if(!value || value.length!==8){ toast('비밀번호는 8자리예요'); return false; }
+        const h = await sha256Hex(value);
+        if(h===ADMIN_PW_HASH){
+          toast('관리자로 전환되었어요');
+          switchToStore();
+          return true; // 모달 닫기
+        } else {
+          toast('비밀번호가 일치하지 않아요');
+          return false;
+        }
+      }
+    });
+  };
+}
+
+// 관리자 로그아웃 버튼 → 손님 화면 복귀 (URL ?mode=store 직접진입 시엔 세션이 아니므로 새로고침 안내)
+const logoutBtn = document.getElementById('adminLogout');
+if(logoutBtn){
+  logoutBtn.onclick=()=>{
+    confirmModal({
+      title:'관리자 화면을 나갈까요?',
+      desc:'손님 화면으로 돌아갑니다. 다시 들어오려면 비밀번호가 필요해요.',
+      okText:'나가기',
+      onOk:()=>{
+        // URL로 직접 들어온 가게 모드(?mode=store)면 세션 개념이 없으므로 손님 URL로 이동
+        if(urlMode==='store'){
+          location.href = location.pathname; // 파라미터 제거 → 손님 화면
+        } else {
+          switchToCustomer();
+        }
+      }
+    });
+  };
+}
+
 function tick(){
-  // 자동취소: 로컬 모드는 항상, Firebase 모드는 가게 화면(대기 리스트)에서만
-  if(!USE_FIREBASE || state.storeTab==='list'){
+  // 자동취소는 '가게 화면이 열려 있을 때'만 트리거 (손님 화면에선 실행 안 함)
+  if(SHOW_STORE && (!USE_FIREBASE || state.storeTab==='list')){
     processAutoCancel();
   }
-  // 타이머 표시 갱신을 위한 리렌더. 입력 포커스/모달 중엔 손님 렌더 스킵.
   const active=document.activeElement;
   const isTyping = active && active.tagName==='INPUT';
   const modalOpen = !!document.querySelector('.modal-overlay');
-  if(!isTyping && !modalOpen) renderCustomer();
-  // 가게: 대기 리스트만 실시간 타이머 갱신 필요. 히스토리 탭은 정적이므로 리렌더 스킵.
-  if(!modalOpen && state.storeTab==='list') renderStore();
+  // 화면에 보이는 쪽만 리렌더 (성능)
+  if(SHOW_CUSTOMER && !isTyping && !modalOpen) renderCustomer();
+  if(SHOW_STORE && !modalOpen && state.storeTab==='list') renderStore();
 }
 
-// 실시간 구독 시작 (Firebase 모드) + 첫 렌더
+// 실시간 구독 시작 (Firebase 모드) + 첫 렌더 (보이는 쪽만)
 subscribeRealtime();
-renderCustomer();
-renderStore();
+if(SHOW_CUSTOMER) renderCustomer();
+if(SHOW_STORE) renderStore();
 setInterval(tick, 1000);
 </script>
 </body>
